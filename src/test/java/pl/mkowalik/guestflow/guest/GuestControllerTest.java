@@ -3,7 +3,11 @@ package pl.mkowalik.guestflow.guest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 
+import pl.mkowalik.guestflow.auth.account.AccountService;
+import pl.mkowalik.guestflow.auth.config.SecurityConfiguration;
+import pl.mkowalik.guestflow.auth.jwt.JwtService;
 import pl.mkowalik.guestflow.guest.dto.CreateGuestRequest;
 import pl.mkowalik.guestflow.guest.dto.ResponseGuest;
 import pl.mkowalik.guestflow.guest.enums.GuestStatus;
@@ -15,6 +19,8 @@ import pl.mkowalik.guestflow.sponsor.dto.SponsorSummary;
 import pl.mkowalik.guestflow.sponsor.exceptions.SponsorNotFoundException;
 
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verifyNoInteractions;
 
@@ -27,6 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @WebMvcTest(GuestController.class)
+@Import(SecurityConfiguration.class)
 class GuestControllerTest {
 
     @Autowired
@@ -34,6 +41,12 @@ class GuestControllerTest {
 
     @MockitoBean
     GuestService guestService;
+
+    @MockitoBean
+    JwtService jwtService;
+
+    @MockitoBean
+    AccountService accountService;
 
     private static final Long GUEST_ID    = 1L;
     private static final String GUEST_NAME  = "Jan Kowals";
@@ -46,6 +59,7 @@ class GuestControllerTest {
     // ---------- getById ----------
 
     @Test
+    @WithMockUser(roles = "SPONSOR")
     void getGuestById_returns200AndJson_whenGuestExists() throws Exception {
         given(guestService.getById(GUEST_ID))
             .willReturn(new ResponseGuest(GUEST_ID, GUEST_NAME, GUEST_EMAIL, GuestStatus.PENDING_APPROVAL));
@@ -59,12 +73,43 @@ class GuestControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "SPONSOR")
     void getGuestById_returns404AndProblemDetail_whenGuestDoesNotExist() throws Exception {
         given(guestService.getById(GUEST_ID))
             .willThrow(new GuestNotFoundException(GUEST_ID));
 
         String errorMessage = String.format("Guest user with id: %s does not exist.",GUEST_ID);
         mockMvc.perform(get("/guest/{id}", GUEST_ID))
+            .andExpect(status().isNotFound())
+            .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+            .andExpect(jsonPath("$.status").value(404))
+            .andExpect(jsonPath("$.title").value("Not Found"))
+            .andExpect(jsonPath("$.detail").value(errorMessage));
+    }
+
+    // ---------- getMe ----------
+    @Test
+    @WithMockUser(username = GUEST_EMAIL, roles = "GUEST")
+    void getMe_returns200AndJson_whenMe() throws Exception {
+        given(guestService.getByEmail(GUEST_EMAIL))
+            .willReturn(new ResponseGuest(GUEST_ID, GUEST_NAME, GUEST_EMAIL, GuestStatus.PENDING_APPROVAL));
+
+        mockMvc.perform(get("/guest/me"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(GUEST_ID))
+            .andExpect(jsonPath("$.name").value(GUEST_NAME))
+            .andExpect(jsonPath("$.email").value(GUEST_EMAIL))
+            .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"));
+    }
+
+    @Test
+    @WithMockUser(username = GUEST_EMAIL, roles = "GUEST")
+    void getMe_returns404AndProblemDetail_whenGuestDoesNotExist() throws Exception {
+        given(guestService.getByEmail(GUEST_EMAIL))
+            .willThrow(new GuestNotFoundException(GUEST_EMAIL));
+
+        String errorMessage = String.format("Guest user with email: %s does not exist.",GUEST_EMAIL);
+        mockMvc.perform(get("/guest/me"))
             .andExpect(status().isNotFound())
             .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
             .andExpect(jsonPath("$.status").value(404))
@@ -171,10 +216,12 @@ class GuestControllerTest {
 
         verifyNoInteractions(guestService);
     }
+    
 
     // ---------- approve ----------
 
     @Test
+    @WithMockUser(roles = "SPONSOR")
     void approve_returns200AndJson_whenStatusChangedToApproved() throws Exception {
         given(guestService.approve(GUEST_ID))
             .willReturn(new ResponseGuest(GUEST_ID, GUEST_NAME, GUEST_EMAIL, GuestStatus.APPROVED));
@@ -188,6 +235,7 @@ class GuestControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "SPONSOR")
     void approve_returns404AndProblemDetail_whenGuestNotFound() throws Exception {
         given(guestService.approve(GUEST_ID))
             .willThrow(new GuestNotFoundException(GUEST_ID));
@@ -203,6 +251,7 @@ class GuestControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "SPONSOR")
     void approve_returns409AndProblemDetail_whenGuestAlreadyApproved() throws Exception {
         given(guestService.approve(GUEST_ID))
             .willThrow(new GuestApprovedStatusConflictException(GUEST_ID));
@@ -219,6 +268,7 @@ class GuestControllerTest {
 
     // ---------- getBySponsor ----------
     @Test
+    @WithMockUser(roles = "SPONSOR")
     void getBySponsor_returns200AndJson_whenGuestsLinked() throws Exception {
         ResponseGuest g1 = new ResponseGuest(GUEST_ID, GUEST_NAME, GUEST_EMAIL, GuestStatus.PENDING_APPROVAL);
         ResponseGuest g2 = new ResponseGuest(GUEST_ID, GUEST_NAME, "jan2@test.pl", GuestStatus.PENDING_APPROVAL);
@@ -235,6 +285,7 @@ class GuestControllerTest {
     }
     
     @Test
+    @WithMockUser(roles = "SPONSOR")
     void getBySponsor_returns200AndJson_whenNoGuestsLinked() throws Exception {
         given(guestService.getBySponsor(SPONSOR_ID))
             .willReturn(new ArrayList<>());
@@ -245,6 +296,7 @@ class GuestControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "SPONSOR")
     void getBySponsor_returns404AndProblemDetail_whenSponsorNotFound() throws Exception {
         given(guestService.getBySponsor(SPONSOR_ID))
             .willThrow(new SponsorNotFoundException(SPONSOR_ID));

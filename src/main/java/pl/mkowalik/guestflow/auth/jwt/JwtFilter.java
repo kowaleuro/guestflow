@@ -20,9 +20,9 @@ import pl.mkowalik.guestflow.auth.account.AccountService;
 @Component
 public class JwtFilter extends OncePerRequestFilter{
 
-    JwtService jwtService;
-    AccountService accountService;
-    HandlerExceptionResolver handlerExceptionResolver;
+    private final JwtService jwtService;
+    private final AccountService accountService;
+    private final HandlerExceptionResolver handlerExceptionResolver;
 
      public JwtFilter(JwtService jwtService, AccountService accountService, HandlerExceptionResolver handlerExceptionResolver) {
         this.jwtService = jwtService;

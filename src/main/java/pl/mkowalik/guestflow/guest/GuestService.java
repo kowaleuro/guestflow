@@ -9,7 +9,9 @@ import pl.mkowalik.guestflow.guest.dto.CreateGuestRequest;
 import pl.mkowalik.guestflow.guest.dto.ResponseGuest;
 import pl.mkowalik.guestflow.guest.enums.GuestStatus;
 import pl.mkowalik.guestflow.guest.exceptions.*;
+import pl.mkowalik.guestflow.sponsor.Sponsor;
 import pl.mkowalik.guestflow.sponsor.SponsorService;
+import pl.mkowalik.guestflow.sponsor.dto.ResponseSponsor;
 
 @Service
 public class GuestService {
@@ -28,6 +30,12 @@ public class GuestService {
         return guest;
     }
 
+    public Guest getEntityByEmail(String email){
+        Guest guest = repository.findByEmail(email)
+            .orElseThrow(() -> new GuestNotFoundException(email));
+        return guest;
+    }
+
     @Transactional(readOnly = true)
     public List<ResponseGuest> getBySponsor(Long sponsorId){
         sponsorService.getEntityById(sponsorId); // check if sponsor exist, otherwise 404
@@ -38,6 +46,12 @@ public class GuestService {
     @Transactional(readOnly = true)
     public ResponseGuest getById(Long id){
         Guest guest = getEntityById(id);
+        return GuestMapper.toResponseGuest(guest);
+    }
+
+    @Transactional (readOnly = true)
+    public ResponseGuest getByEmail(String email){
+        Guest guest = getEntityByEmail(email);
         return GuestMapper.toResponseGuest(guest);
     }
 

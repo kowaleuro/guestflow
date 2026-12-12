@@ -8,11 +8,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.password.NoOpPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -44,6 +40,9 @@ public class SecurityConfiguration {
                 request.requestMatchers(HttpMethod.POST, "/guest").permitAll();     // guest registration
                 request.requestMatchers(HttpMethod.POST, "/sponsor").permitAll();
                 // Protected by Role
+                request.requestMatchers(HttpMethod.GET, "/sponsor/*").hasRole("SPONSOR");
+                request.requestMatchers(HttpMethod.GET, "/guest/me").hasRole("GUEST");
+                request.requestMatchers(HttpMethod.GET, "/guest/*").hasRole("SPONSOR");
                 request.requestMatchers(HttpMethod.POST, "/guest/*/approve").hasRole("SPONSOR");
                 request.requestMatchers("/guest/getSponsored/**").hasRole("SPONSOR");
                 request.anyRequest().authenticated();

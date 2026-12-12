@@ -16,7 +16,6 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
-
 import pl.mkowalik.guestflow.auth.account.Account;
 import pl.mkowalik.guestflow.guest.dto.CreateGuestRequest;
 import pl.mkowalik.guestflow.guest.dto.ResponseGuest;
@@ -48,7 +47,6 @@ class GuestServiceTest {
 
     @Mock
     SponsorService sponsorService;
-
 
     @InjectMocks
     GuestService service;
