@@ -6,8 +6,6 @@ Keep one task in progress at a time. Start commit messages with the task ID, e.g
 
 ## To do
 
-- [ ] **GF-1** Move the JWT secret to an environment variable
-  - Done when: `application.properties` uses `${JWT_SECRET}`, the secret has a new value, and tests run with a dummy one
 - [ ] **GF-2** Return 401 instead of 403 when the user is not authenticated
   - Done when: a missing token, a bad token and a wrong password all return 401
 - [ ] **GF-3** Add `AuthenticationTest`
@@ -30,7 +28,7 @@ Keep one task in progress at a time. Start commit messages with the task ID, e.g
 - [ ] Explore RADIUS integration
 
 ## Done
-
+- [x] **GF-1** Move the JWT secret to an environment variable
 - [x] Add role rules for sponsor and guest endpoints
 - [x] Add `GET /guest/me`
 - [x] Set up security in the controller tests
