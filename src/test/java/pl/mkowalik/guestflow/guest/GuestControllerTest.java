@@ -117,6 +117,14 @@ class GuestControllerTest {
             .andExpect(jsonPath("$.detail").value(errorMessage));
     }
 
+    @Test
+    void getMe_returns401_whenNotLoggedIn() throws Exception {
+        mockMvc.perform(get("/guest/me"))
+            .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(guestService);
+    }
+
     // ---------- register ----------
 
     @Test

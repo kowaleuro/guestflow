@@ -9,6 +9,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import org.springframework.transaction.annotation.Transactional;
 import pl.mkowalik.guestflow.auth.account.enums.AccountRole;
+import pl.mkowalik.guestflow.auth.account.exceptions.AccountConflictException;
 import pl.mkowalik.guestflow.guest.dto.CreateGuestRequest;
 import pl.mkowalik.guestflow.sponsor.dto.CreateSponsorRequest;
 @Service
@@ -25,7 +26,7 @@ public class AccountService implements UserDetailsService{
     @Transactional
     public  Account createAndSaveAccount(String username, String password, AccountRole role){
         if (accountRepository.existsByUsername(username)){
-            throw new RuntimeException();
+            throw new AccountConflictException(username);
         }
         String passwordHash = passwordEncoder.encode(password); 
         Account account = new Account(username, passwordHash, role);
@@ -46,7 +47,7 @@ public class AccountService implements UserDetailsService{
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         Account account = accountRepository.findByUsername(username)
-            .orElseThrow(() -> new UsernameNotFoundException(username));
+            .orElseThrow(() -> new UsernameNotFoundException(String.format("Account with userName: %s does not exist.",username)));
         
         return User.withUsername(account.getUsername())
             .password(account.getPasswordHash() == null ? "" : account.getPasswordHash())

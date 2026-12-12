@@ -3,11 +3,10 @@
 Keep one task in progress at a time. Start commit messages with the task ID, e.g. `GF-2 Return 401 for unauthenticated requests`.
 
 ## In progress
+GF-3
 
 ## To do
 
-- [ ] **GF-2** Return 401 instead of 403 when the user is not authenticated
-  - Done when: a missing token, a bad token and a wrong password all return 401
 - [ ] **GF-3** Add `AuthenticationTest`
   - Done when: it covers valid, missing, expired and malformed tokens, an unknown user, and login with a correct and a wrong password
   - Also add `getMe_returns401_whenNotLoggedIn` to `GuestControllerTest`
@@ -28,6 +27,7 @@ Keep one task in progress at a time. Start commit messages with the task ID, e.g
 - [ ] Explore RADIUS integration
 
 ## Done
+- [x] **GF-2** Return 401 instead of 403 when the user is not authenticated
 - [x] **GF-1** Move the JWT secret to an environment variable
 - [x] Add role rules for sponsor and guest endpoints
 - [x] Add `GET /guest/me`
