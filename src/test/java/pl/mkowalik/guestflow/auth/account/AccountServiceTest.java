@@ -1,6 +1,5 @@
 package pl.mkowalik.guestflow.auth.account;
 
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 
 import java.util.Optional;

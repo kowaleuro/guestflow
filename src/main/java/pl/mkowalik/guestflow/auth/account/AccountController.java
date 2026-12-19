@@ -42,5 +42,4 @@ public class AccountController {
         
         return new AccountResponse(token, ttlMinutes);
     }
-    
 }

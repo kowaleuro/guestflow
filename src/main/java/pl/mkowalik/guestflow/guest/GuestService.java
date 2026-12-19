@@ -9,10 +9,7 @@ import pl.mkowalik.guestflow.guest.dto.CreateGuestRequest;
 import pl.mkowalik.guestflow.guest.dto.ResponseGuest;
 import pl.mkowalik.guestflow.guest.enums.GuestStatus;
 import pl.mkowalik.guestflow.guest.exceptions.*;
-import pl.mkowalik.guestflow.sponsor.Sponsor;
 import pl.mkowalik.guestflow.sponsor.SponsorService;
-import pl.mkowalik.guestflow.sponsor.dto.ResponseSponsor;
-
 @Service
 public class GuestService {
 
